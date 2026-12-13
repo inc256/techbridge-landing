@@ -39,7 +39,7 @@ export function Hero() {
   return (
     <section
       aria-labelledby="home-hero-title"
-      className="relative min-h-[90svh] w-full overflow-hidden bg-[#4CAF50]"
+      className="relative min-h-[90svh] w-full overflow-hidden bg-[#BFD8C3]"
       style={{ clipPath: "ellipse(150% 100% at 50% 0%)" }}
     >
       <div className="container-x grid min-h-[90svh] items-center gap-12 pb-24 pt-24 md:grid-cols-[0.9fr_1.1fr] md:gap-6 md:py-20 lg:gap-8 lg:py-24">
