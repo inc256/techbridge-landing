@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-const BASE_URL = "";
+const BASE_URL = "https://techbridge.namielusgroup.com";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/", changefreq: "weekly", priority: "1.0" },
           { path: "/about", changefreq: "monthly", priority: "0.8" },
           { path: "/courses", changefreq: "weekly", priority: "0.9" },
-          { path: "/location", changefreq: "monthly", priority: "0.6" },
+          { path: "/become-tutor", changefreq: "monthly", priority: "0.7" },
           { path: "/contact", changefreq: "monthly", priority: "0.7" },
         ];
         const urls = entries

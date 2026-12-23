@@ -1,0 +1,43 @@
+# TechBridge Skills Hub
+
+> TechBridge Skills Hub provides technology and career education. Its public site introduces programs, the learning approach, admissions, and opportunities for tutors.
+
+## About TechBridge
+
+TechBridge helps learners build knowledge and confidence for school, work, business, and the digital world. The site describes programs in software engineering, data science, cybersecurity, design, and cloud, taught by industry practitioners.
+
+## Public pages
+
+- [Home](https://techbridge.namielusgroup.com/): Overview of the school, featured programs, learning approach, admissions, and contact options.
+- [Courses](https://techbridge.namielusgroup.com/courses): Browse the published course catalog. Course enrollment and course details continue on the student portal.
+- [About](https://techbridge.namielusgroup.com/about): Read about the school's mission, vision, values, and leadership.
+- [Become a Tutor](https://techbridge.namielusgroup.com/become-tutor): Learn about teaching at TechBridge and continue to the tutor portal.
+- [Contact](https://techbridge.namielusgroup.com/contact): Contact admissions or start an application.
+
+## Learning areas
+
+- Software engineering and web development
+- Data science
+- Cybersecurity
+- Design, including UI/UX
+- Cloud computing
+- Business
+- AI & Machine Learning
+- Graphics Designing
+- System Designing
+- And More
+
+The current course catalog is the source of truth for available courses; catalog content may change.
+
+## Learner and tutor portals
+
+- [Student portal](https://student.techbridge.namielusgroup.com/): Student registration, course details, and enrollment.
+- [Tutor portal](https://tutor.techbridge.namielusgroup.com/): Tutor registration and teaching-related actions.
+
+## Search and crawling
+
+The XML sitemap lists the indexable pages on this public landing site. Signup paths on the landing site redirect to the relevant portal and are not listed as separate sitemap destinations.
+
+## Sitemap
+
+- [XML sitemap](https://techbridge.namielusgroup.com/sitemap.xml)

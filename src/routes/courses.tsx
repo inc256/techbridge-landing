@@ -1,170 +1,19 @@
 // src/routes/courses.tsx
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { Reveal } from "@/components/site/Reveal";
 import { ContactCTA } from "@/components/site/sections";
-import { Search, PlayCircle, Users } from "lucide-react";
+import { Search, Loader2, BookOpen, AlertCircle } from "lucide-react";
 import hero1 from "@/assets/optimized/hero-1.webp";
 import hero2 from "@/assets/optimized/hero-2.webp";
 import hero3 from "@/assets/optimized/hero-3.webp";
 import hero4 from "@/assets/optimized/hero-4.webp";
-import { EnrollmentModal } from "@/components/site/EnrollmentModal";
-import { useAuth } from "@/contexts/AuthContext";
-import type { Course } from "@/lib/api/types";
+import { fetchCourseCategories, fetchCourses } from "@/lib/api/queries";
 
-type CourseCategory = "All" | "Engineering" | "Data & AI" | "Design" | "Infrastructure";
-
-// Helper functions
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
-const getString = (value: unknown): string => {
-  if (!value) return "";
-  if (typeof value === "string") return value;
-  if (isRecord(value)) {
-    for (const key of ["name", "title", "label"]) {
-      if (typeof value[key] === "string") return value[key];
-    }
-  }
-  return String(value);
-};
-
-// Format instructor name from "john.kiggundu" to "John Kiggundu"
-const formatInstructorName = (name: string): string => {
-  if (!name) return "";
-
-  // Split by dot or underscore or space
-  const parts = name.split(/[._\s]+/);
-
-  // Capitalize each part and join with space
-  return parts.map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ");
-};
-
-const getInstructorName = (instructor: unknown): string => {
-  if (!instructor) return "";
-  if (typeof instructor === "string") {
-    return formatInstructorName(instructor);
-  }
-  if (isRecord(instructor)) {
-    if (
-      typeof instructor.first_name === "string" &&
-      typeof instructor.last_name === "string"
-    ) {
-      return `${instructor.first_name} ${instructor.last_name}`;
-    }
-    for (const key of ["name", "username", "email"]) {
-      if (typeof instructor[key] === "string") {
-        return formatInstructorName(instructor[key]);
-      }
-    }
-  }
-  return formatInstructorName(String(instructor));
-};
-
-const getCategory = (course: Course): CourseCategory => {
-  const cat = getString(course.category).toLowerCase();
-
-  if (cat.includes("engineering") || cat.includes("software") || cat.includes("development")) {
-    return "Engineering";
-  }
-  if (cat.includes("data") || cat.includes("ai") || cat.includes("machine learning")) {
-    return "Data & AI";
-  }
-  if (cat.includes("design") || cat.includes("ui") || cat.includes("ux")) {
-    return "Design";
-  }
-  if (cat.includes("infrastructure") || cat.includes("cloud") || cat.includes("security")) {
-    return "Infrastructure";
-  }
-
-  const title = course.title?.toLowerCase() || "";
-  if (title.includes("engineering") || title.includes("software") || title.includes("mobile")) {
-    return "Engineering";
-  }
-  if (title.includes("data") || title.includes("ai") || title.includes("machine learning")) {
-    return "Data & AI";
-  }
-  if (title.includes("design") || title.includes("ui") || title.includes("ux")) {
-    return "Design";
-  }
-  if (title.includes("cloud") || title.includes("devops") || title.includes("security")) {
-    return "Infrastructure";
-  }
-
-  return "Engineering";
-};
-
-const categories: CourseCategory[] = [
-  "All",
-  "Engineering",
-  "Data & AI",
-  "Design",
-  "Infrastructure",
-];
-
-const demoCourses: Course[] = [
-  {
-    id: "python-data-science",
-    slug: "python-data-science",
-    title: "Complete Python for Data Science & Machine Learning",
-    instructor: "Dr. Sarah Jenkins",
-    category: "Data Science",
-    duration: "12 weeks",
-    students: 1200,
-    price: 49000,
-    image: hero1,
-    thumbnail: null,
-    color: "#2F7F43",
-    description: "Learn Python, data analysis, and machine learning through practical projects.",
-    modules: 24,
-  },
-  {
-    id: "figma-design",
-    slug: "figma-design",
-    title: "Mastering Figma: From Wireframes to Prototypes",
-    instructor: "Marcus Chen",
-    category: "UI/UX Design",
-    duration: "8 weeks",
-    students: 3400,
-    price: 0,
-    image: hero2,
-    thumbnail: null,
-    color: "#9C27B0",
-    description: "Build modern interface design skills, from first sketch to interactive prototype.",
-    modules: 18,
-  },
-  {
-    id: "full-stack-react",
-    slug: "full-stack-react",
-    title: "Full-Stack React & Node.js Bootcamp",
-    instructor: "Elena Rodriguez",
-    category: "Web Development",
-    duration: "16 weeks",
-    students: 850,
-    price: 39000,
-    image: hero3,
-    thumbnail: null,
-    color: "#2196F3",
-    description: "Create full-stack web applications using React, Node.js, and modern tooling.",
-    modules: 42,
-  },
-  {
-    id: "cloud-fundamentals",
-    slug: "cloud-fundamentals",
-    title: "Cloud Computing & Infrastructure Fundamentals",
-    instructor: "James Okello",
-    category: "Infrastructure",
-    duration: "10 weeks",
-    students: 2100,
-    price: 35000,
-    image: hero4,
-    thumbnail: null,
-    color: "#FF9800",
-    description: "Understand cloud platforms, deployment workflows, and infrastructure essentials.",
-    modules: 20,
-  },
-];
+const STUDENT_PORTAL = "https://student.techbridge.namielusgroup.com";
+const fallbackImages = [hero1, hero2, hero3, hero4];
 
 // Route definition
 export const Route = createFileRoute("/courses")({
@@ -183,28 +32,39 @@ export const Route = createFileRoute("/courses")({
 
 function CoursesPage() {
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<CourseCategory>("All");
-  const [enrollCourse, setEnrollCourse] = useState<Course | null>(null);
-  const [enrollOpen, setEnrollOpen] = useState(false);
-  const { isEnrolled } = useAuth();
+  const [category, setCategory] = useState("All");
+  const { data, isPending, error, refetch } = useQuery({
+    queryKey: ["landing-courses"],
+    queryFn: async ({ signal }) => {
+      const [courseResponse, categoryResponse] = await Promise.all([
+        fetchCourses(signal),
+        fetchCourseCategories(signal),
+      ]);
+      return {
+        courses: courseResponse.results ?? [],
+        categories: categoryResponse.results ?? [],
+      };
+    },
+  });
+  const categoriesById = useMemo(
+    () => new Map((data?.categories ?? []).map((item) => [item.id, item.name])),
+    [data?.categories],
+  );
+  const courses = useMemo(() => data?.courses ?? [], [data?.courses]);
+  const categoryNames = useMemo(
+    () => ["All", ...new Set(courses.map((course) => categoriesById.get(course.category_id ?? "") ?? "Other"))],
+    [courses, categoriesById],
+  );
 
   const filtered = useMemo(() => {
-    return demoCourses.filter((course) => {
-      const catMatch = category === "All" || getCategory(course) === category;
-      const searchLower = search.toLowerCase();
-      const titleMatch = course.title?.toLowerCase().includes(searchLower) || false;
-      const descMatch = course.description?.toLowerCase().includes(searchLower) || false;
-      const instructorMatch = getInstructorName(course.instructor)
-        .toLowerCase()
-        .includes(searchLower);
-      return catMatch && (titleMatch || descMatch || instructorMatch);
+    return courses.filter((course) => {
+      const courseCategory = categoriesById.get(course.category_id ?? "") ?? "Other";
+      const catMatch = category === "All" || courseCategory === category;
+      const searchLower = search.trim().toLowerCase();
+      const text = `${course.title} ${course.summary} ${course.description} ${course.level} ${courseCategory}`.toLowerCase();
+      return catMatch && text.includes(searchLower);
     });
-  }, [search, category]);
-
-  const openEnrollment = (course: Course) => {
-    setEnrollCourse(course);
-    setEnrollOpen(true);
-  };
+  }, [courses, categoriesById, search, category]);
 
   return (
     <SiteLayout solidNav>
@@ -234,7 +94,7 @@ function CoursesPage() {
               />
             </div>
             <div className="mt-4 flex flex-wrap gap-2" aria-label="Filter by category">
-              {categories.map((item) => (
+              {categoryNames.map((item) => (
                 <button
                   key={item}
                   type="button"
@@ -253,41 +113,51 @@ function CoursesPage() {
           </div>
 
           <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {isPending && (
+              <div className="col-span-full flex items-center justify-center gap-3 py-16 text-[#64748B]">
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                Loading published courses…
+              </div>
+            )}
+
+            {error && (
+              <div className="col-span-full rounded-[24px] border border-red-100 bg-white py-12 text-center">
+                <AlertCircle className="mx-auto mb-4 h-10 w-10 text-red-500" aria-hidden="true" />
+                <h2 className="mb-2 text-xl font-semibold text-[#1E293B]">
+                  Courses couldn’t be loaded
+                </h2>
+                <p className="text-[#64748B]">
+                  {error instanceof Error ? error.message : "The course service is unavailable."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void refetch()}
+                  className="mt-4 text-sm font-semibold text-[#2F7F43] hover:underline"
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+
             {filtered.map((course, i) => {
-              const isFree =
-                course.price === 0 ||
-                (typeof course.price === "string" && course.price.trim().toLowerCase() === "free");
-              const tutorName = getInstructorName(course.instructor);
-              const initials = tutorName
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((part) => part[0])
-                .join("")
-                .toUpperCase();
-              const studentCount =
-                course.students >= 1000
-                  ? `${(course.students / 1000).toFixed(1).replace(/\.0$/, "")}k`
-                  : String(course.students);
-              const enrolled = isEnrolled(course.id);
+              const isFree = course.price === 0;
+              const courseCategory = categoriesById.get(course.category_id ?? "") ?? "Other";
+              const courseImage = course.thumbnail_url || fallbackImages[i % fallbackImages.length];
+              const courseDescription = course.summary || course.description;
+              const duration = course.timeframe_days
+                ? `${course.timeframe_days} days`
+                : course.level;
 
               return (
                 <Reveal key={course.id} delay={i * 0.05}>
-                  <article
-                    onClick={() => openEnrollment(course)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        openEnrollment(course);
-                      }
-                    }}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${enrolled ? "View enrollment for" : "Enroll in"} ${course.title}`}
-                    className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition-all duration-300 hover:-translate-y-2 hover:border-green-500/30 hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-700/20"
+                  <a
+                    href={`${STUDENT_PORTAL}/student/course/${encodeURIComponent(course.slug)}`}
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition-all duration-300 hover:-translate-y-2 hover:border-green-500/30 hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-700/20"
+                    aria-label={`View ${course.title} in the Student portal`}
                   >
                     <div className="relative h-52 overflow-hidden">
                       <img
-                        src={course.image}
+                        src={courseImage}
                         alt={course.title}
                         width={800}
                         height={500}
@@ -296,7 +166,7 @@ function CoursesPage() {
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <span className="absolute left-4 top-4 rounded-full bg-white/95 px-4 py-1.5 text-xs font-semibold text-[#1E293B] shadow-sm backdrop-blur-sm">
-                        {course.category}
+                        {courseCategory}
                       </span>
                       <span
                         className={`absolute bottom-4 right-4 rounded-xl px-4 py-2 text-sm font-bold text-white shadow-lg ${
@@ -305,51 +175,46 @@ function CoursesPage() {
                             : "bg-[#4CAF50] shadow-green-500/40"
                         }`}
                       >
-                        {isFree ? "Free" : `UGX ${course.price}`}
+                        {isFree
+                          ? "Free"
+                          : `${course.currency || "UGX"} ${course.price.toLocaleString()}`}
                       </span>
                     </div>
 
                     <div className="flex flex-1 flex-col p-6">
-                      <h2 className="mb-5 line-clamp-2 text-xl font-semibold leading-snug text-[#1E293B]">
+                      <h2 className="mb-3 line-clamp-2 text-xl font-semibold leading-snug text-[#1E293B]">
                         {course.title}
                       </h2>
-
-                      <div className="mb-6 flex items-center gap-3">
-                        <span
-                          aria-hidden="true"
-                          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#E8F5E9] text-xs font-semibold text-[#2F7F43]"
-                        >
-                          {initials}
-                        </span>
-                        <span className="text-sm font-medium text-[#64748B]">{tutorName}</span>
-                      </div>
-
+                      <p className="mb-5 line-clamp-3 text-sm leading-relaxed text-[#64748B]">
+                        {courseDescription}
+                      </p>
                       <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-5 text-sm font-medium text-[#64748B]">
                         <span className="flex items-center gap-2">
-                          <PlayCircle size={18} className="text-[#4CAF50]" />
-                          {course.modules} Lessons
+                          <BookOpen size={18} className="text-[#4CAF50]" />
+                          {duration}
                         </span>
-                        <span className="flex items-center gap-2">
-                          <Users size={18} className="text-[#4CAF50]" />
-                          {studentCount} Students
-                        </span>
+                        <span className="font-semibold text-[#2F7F43]">View course →</span>
                       </div>
                     </div>
-                  </article>
+                  </a>
                 </Reveal>
               );
             })}
 
-            {filtered.length === 0 && (
+            {!isPending && !error && filtered.length === 0 && (
               <div className="col-span-full rounded-[24px] bg-white py-16 text-center">
                 <Search className="mx-auto mb-4 h-12 w-12 text-[#64748B] opacity-50" />
-                <h2 className="mb-2 text-xl font-semibold text-[#1E293B]">No courses found</h2>
+                <h2 className="mb-2 text-xl font-semibold text-[#1E293B]">
+                  {courses.length === 0 ? "No published courses yet" : "No courses found"}
+                </h2>
                 <p className="text-[#64748B]">
-                  {search
+                  {courses.length === 0
+                    ? "New courses will appear here when they are published."
+                    : search
                     ? `No courses match "${search}".`
                     : "No courses available in this category."}
                 </p>
-                {(search || category !== "All") && (
+                {courses.length > 0 && (search || category !== "All") && (
                   <button
                     onClick={() => {
                       setSearch("");
@@ -367,19 +232,6 @@ function CoursesPage() {
       </section>
 
       <ContactCTA />
-
-      {enrollCourse && (
-        <EnrollmentModal
-          open={enrollOpen}
-          onOpenChange={setEnrollOpen}
-          course={{
-            id: enrollCourse.id,
-            title: enrollCourse.title,
-            duration: enrollCourse.duration,
-            price: enrollCourse.price,
-          }}
-        />
-      )}
     </SiteLayout>
   );
 }

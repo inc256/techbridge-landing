@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useState } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { Reveal } from "@/components/site/Reveal";
 import { Mail, Phone, MapPin, Send, Check, type LucideIcon } from "lucide-react";
@@ -38,19 +37,18 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 function ContactPage() {
-  const [sent, setSent] = useState(false);
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    reset,
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
-  const onSubmit = async (_data: FormData) => {
-    await new Promise((r) => setTimeout(r, 700));
-    setSent(true);
-    reset();
-    setTimeout(() => setSent(false), 5000);
+  const onSubmit = (data: FormData) => {
+    const subject = encodeURIComponent(`Website inquiry: ${data.topic}`);
+    const body = encodeURIComponent(
+      `Name: ${data.firstName} ${data.lastName}\nEmail: ${data.email}\nTopic: ${data.topic}\n\n${data.message}`,
+    );
+    window.location.href = `mailto:hello@techbridge.edu?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -118,17 +116,15 @@ function ContactPage() {
                       className={`${inputCls} min-h-[120px] resize-y py-3.5`}
                     />
                   </Field>
-                  {sent && (
-                    <p role="status" className="text-sm font-medium text-[#2F7F43]">
-                      Thanks for reaching out. Your message has been received.
-                    </p>
-                  )}
+                  <p className="text-sm text-[#64748B]">
+                    Submitting opens your email app with your message addressed to our team.
+                  </p>
                   <button
                     type="submit"
                     disabled={isSubmitting}
                     className="mt-2 w-full rounded-xl bg-[#4CAF50] py-4 text-base font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#3d8b40] hover:shadow-[0_10px_20px_rgba(76,175,80,0.3)] disabled:cursor-not-allowed disabled:opacity-70"
                   >
-                    {isSubmitting ? "Sending..." : sent ? "Send Another Message" : "Send Message"}
+                    {isSubmitting ? "Opening email..." : "Continue in Email App"}
                   </button>
                 </form>
               </div>

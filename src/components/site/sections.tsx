@@ -1,7 +1,7 @@
 // src/components/site/sections.tsx
-import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   Code2,
@@ -19,30 +19,20 @@ import {
   PlayCircle,
   Users,
   ChevronRight,
-  Loader2,
   Bot,
   GitBranch,
 } from "lucide-react";
 import { Reveal } from "./Reveal";
 import { Counter } from "./Counter";
-import { apiClient } from "@/lib/api/client";
+import { fetchCourses } from "@/lib/api/queries";
+import type { Course } from "@/lib/api/types";
+import { CourseThumb } from "./CourseThumb";
 import aboutImg from "@/assets/about.jpg";
 import hero1 from "@/assets/optimized/hero-1.webp";
 import hero2 from "@/assets/optimized/hero-2.webp";
 import hero3 from "@/assets/optimized/hero-3.webp";
 import hero4 from "@/assets/optimized/hero-4.webp";
 import hero5 from "@/assets/optimized/hero-5.webp";
-
-interface FeaturedProgram {
-  id: string;
-  title: string;
-  tutorName: string;
-  category: string;
-  image: string;
-  price: number | "Free";
-  lessons: number;
-  students: string;
-}
 
 interface Stat {
   label: string;
@@ -85,40 +75,13 @@ const handleCardClick = () => {
   window.location.href = "https://student.techbridge.namielusgroup.com/";
 };
 
-const featuredPrograms: FeaturedProgram[] = [
-  {
-    id: "python-data-science",
-    title: "Complete Python for Data Science & Machine Learning",
-    tutorName: "Dr. Sarah Jenkins",
-    image: hero1,
-    category: "Data Science",
-    price: 49000,
-    lessons: 24,
-    students: "1.2k",
-  },
-  {
-    id: "figma-design",
-    title: "Mastering Figma: From Wireframes to Prototypes",
-    tutorName: "Marcus Chen",
-    image: hero2,
-    category: "UI/UX Design",
-    price: "Free",
-    lessons: 18,
-    students: "3.4k",
-  },
-  {
-    id: "full-stack-react",
-    title: "Full-Stack React & Node.js Bootcamp",
-    tutorName: "Elena Rodriguez",
-    image: hero3,
-    category: "Web Development",
-    price: 39000,
-    lessons: 42,
-    students: "850",
-  },
-];
-
 export function FeaturedPrograms() {
+  const { data, isPending, error } = useQuery({
+    queryKey: ["landing-featured-courses"],
+    queryFn: ({ signal }) => fetchCourses(signal),
+  });
+  const featuredPrograms: Course[] = (data?.results ?? []).slice(0, 3);
+
   return (
     <section className="bg-[#F8FAFC] py-20 md:py-24">
       <div className="container-x">
@@ -143,73 +106,66 @@ export function FeaturedPrograms() {
         </Reveal>
 
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {isPending && (
+            <p className="col-span-full py-10 text-center text-[#64748B]">Loading courses…</p>
+          )}
+          {error && (
+            <p className="col-span-full py-10 text-center text-[#64748B]" role="status">
+              Courses are temporarily unavailable. Please try the course catalog shortly.
+            </p>
+          )}
           {featuredPrograms.map((course, index) => {
-            const isFree = course.price === "Free";
-            const initials = course.tutorName
-              .split(/\s+/)
-              .slice(0, 2)
-              .map((part) => part[0])
-              .join("")
-              .toUpperCase();
-
+            const isFree = course.price === 0;
             return (
               <Reveal key={course.id} delay={index * 0.05}>
-                <article
-                  onClick={handleCardClick}
-                  className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition-all duration-300 hover:-translate-y-2 hover:border-green-500/30 hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)]"
+                <a
+                  href={`https://student.techbridge.namielusgroup.com/student/course/${encodeURIComponent(course.slug)}`}
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition-all duration-300 hover:-translate-y-2 hover:border-green-500/30 hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)]"
+                  aria-label={`View ${course.title} in the Student portal`}
                 >
-                  <div className="relative h-52 overflow-hidden bg-gray-100">
-                    <img
-                      src={course.image}
-                      alt={course.title}
-                      width={800}
-                      height={500}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  <div className="relative">
+                    <CourseThumb
+                      title={course.title}
+                      thumbnail={course.thumbnail_url}
+                      className="h-52"
+                      fallbackSrc={fallbackImages[index % fallbackImages.length]}
                     />
                     <span className="absolute left-4 top-4 rounded-full bg-white/95 px-4 py-1.5 text-xs font-semibold text-[#1E293B] shadow-sm backdrop-blur-sm">
-                      {course.category}
+                      {course.level}
                     </span>
                     <span
                       className={`absolute bottom-4 right-4 rounded-xl px-4 py-2 text-sm font-bold text-white shadow-lg ${
                         isFree ? "bg-[#3B82F6] shadow-blue-500/40" : "bg-[#4CAF50] shadow-green-500/40"
                       }`}
                     >
-                      {isFree ? "Free" : `UGX ${course.price}`}
+                      {isFree
+                        ? "Free"
+                        : `${course.currency || "UGX"} ${course.price.toLocaleString()}`}
                     </span>
                   </div>
-
                   <div className="flex flex-1 flex-col p-6">
-                    <h3 className="mb-5 line-clamp-2 text-xl font-semibold leading-snug text-[#1E293B]">
+                    <h3 className="mb-3 line-clamp-2 text-xl font-semibold leading-snug text-[#1E293B]">
                       {course.title}
                     </h3>
-
-                    <div className="mb-6 flex items-center gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#E8F5E9] text-xs font-semibold text-[#2F7F43]"
-                      >
-                        {initials}
-                      </span>
-                      <span className="text-sm font-medium text-[#64748B]">{course.tutorName}</span>
-                    </div>
-
+                    <p className="mb-5 line-clamp-3 text-sm leading-relaxed text-[#64748B]">
+                      {course.summary || course.description}
+                    </p>
                     <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-5 text-sm font-medium text-[#64748B]">
-                      <span className="flex items-center gap-2">
-                        <PlayCircle size={18} className="text-[#4CAF50]" />
-                        {course.lessons} Lessons
+                      <span>
+                        {course.timeframe_days ? `${course.timeframe_days} days` : course.level}
                       </span>
-                      <span className="flex items-center gap-2">
-                        <Users size={18} className="text-[#4CAF50]" />
-                        {course.students} Students
-                      </span>
+                      <span className="font-semibold text-[#2F7F43]">View course →</span>
                     </div>
                   </div>
-                </article>
+                </a>
               </Reveal>
             );
           })}
+          {!isPending && !error && featuredPrograms.length === 0 && (
+            <p className="col-span-full py-10 text-center text-[#64748B]">
+              New courses will appear here when they are published.
+            </p>
+          )}
         </div>
       </div>
     </section>
@@ -514,13 +470,9 @@ export function Admissions() {
   );
 }
 
-// Testimonials component - API enabled
+// Testimonials component
 export function Testimonials() {
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fallbackTestimonials = [
+  const fallbackTestimonials: Testimonial[] = [
     {
       id: "1",
       name: "Amara Okafor",
@@ -554,42 +506,6 @@ export function Testimonials() {
     },
   ];
 
-  useEffect(() => {
-    const fetchTestimonials = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const response = await apiClient<any>("/testimonials/");
-        console.log("Testimonials API response:", response);
-        const results = response?.results || [];
-        if (results.length > 0) {
-          setTestimonials(results);
-        } else {
-          setTestimonials(fallbackTestimonials);
-        }
-      } catch (err) {
-        console.error("Failed to fetch testimonials:", err);
-        setTestimonials(fallbackTestimonials);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTestimonials();
-  }, []);
-
-  if (loading) {
-    return (
-      <section className="py-24 md:py-32 bg-primary text-white">
-        <div className="container-x">
-          <div className="text-center py-16">
-            <Loader2 className="h-12 w-12 animate-spin text-accent mx-auto" />
-            <p className="mt-4 text-white/70">Loading testimonials...</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section className="py-24 md:py-32 bg-primary text-white">
       <div className="container-x">
@@ -604,7 +520,7 @@ export function Testimonials() {
           </div>
         </Reveal>
         <div className="mt-16 grid gap-8 md:grid-cols-2">
-          {testimonials.map((t, i) => (
+          {fallbackTestimonials.map((t, i) => (
             <Reveal key={t.id || t.name} delay={i * 0.06}>
               <figure 
                 onClick={handleCardClick}
@@ -685,13 +601,9 @@ export function Gallery() {
   );
 }
 
-// LatestNews component - API enabled
+// LatestNews component
 export function LatestNews() {
-  const [news, setNews] = useState<NewsItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fallbackNews = [
+  const fallbackNews: NewsItem[] = [
     {
       id: "1",
       date: "Mar 12, 2026",
@@ -716,42 +628,6 @@ export function LatestNews() {
     },
   ];
 
-  useEffect(() => {
-    const fetchNews = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const response = await apiClient<any>("/news/");
-        console.log("News API response:", response);
-        const results = response?.results || [];
-        if (results.length > 0) {
-          setNews(results);
-        } else {
-          setNews(fallbackNews);
-        }
-      } catch (err) {
-        console.error("Failed to fetch news:", err);
-        setNews(fallbackNews);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchNews();
-  }, []);
-
-  if (loading) {
-    return (
-      <section className="py-24 md:py-32 bg-[color:var(--surface)]">
-        <div className="container-x">
-          <div className="text-center py-16">
-            <Loader2 className="h-12 w-12 animate-spin text-accent mx-auto" />
-            <p className="mt-4 text-muted-foreground">Loading news...</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section className="py-24 md:py-32 bg-[color:var(--surface)]">
       <div className="container-x">
@@ -766,7 +642,7 @@ export function LatestNews() {
           </div>
         </Reveal>
         <div className="mt-16 grid gap-8 md:grid-cols-3">
-          {news.map((p, i) => (
+          {fallbackNews.map((p, i) => (
             <Reveal key={p.id || p.title} delay={i * 0.06}>
               <article 
                 onClick={handleCardClick}
@@ -889,48 +765,15 @@ export function ContactCTA() {
   );
 }
 
-// Stats component - API enabled
+// Stats component
 export function Stats() {
-  const [stats, setStats] = useState<Stat[]>([
+  const stats: Stat[] = [
     { label: "Students Trained", value: 5000, suffix: "+" },
     { label: "Expert Trainers", value: 120, suffix: "+" },
     { label: "Programs Offered", value: 40, suffix: "+" },
     { label: "Graduate Success", value: 95, suffix: "%" },
     { label: "Industry Partners", value: 50, suffix: "+" },
-  ]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        setLoading(true);
-        const response = await apiClient<any>("/stats/");
-        console.log("Stats API response:", response);
-        if (response && Array.isArray(response)) {
-          setStats(response);
-        } else if (response?.results && Array.isArray(response.results)) {
-          setStats(response.results);
-        }
-      } catch (err) {
-        console.error("Failed to fetch stats:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchStats();
-  }, []);
-
-  if (loading) {
-    return (
-      <section className="bg-primary text-white py-20 md:py-28">
-        <div className="container-x">
-          <div className="text-center py-8">
-            <Loader2 className="h-12 w-12 animate-spin text-accent mx-auto" />
-          </div>
-        </div>
-      </section>
-    );
-  }
+  ];
 
   return (
     <section className="bg-primary text-white py-20 md:py-28">

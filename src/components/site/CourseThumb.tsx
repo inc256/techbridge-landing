@@ -6,7 +6,7 @@ const SUPABASE_THUMBNAIL_PREFIX = `${SUPABASE_MEDIA_URL}/courses/thumbnails/`;
 export function resolveCourseThumbnail(value?: string | null) {
   const thumbnail = typeof value === "string" ? value.trim() : "";
   if (!thumbnail) return null;
-  if (thumbnail.startsWith(SUPABASE_THUMBNAIL_PREFIX)) return thumbnail;
+  if (/^https?:\/\//i.test(thumbnail) || thumbnail.startsWith("/")) return thumbnail;
 
   const filename = thumbnail
     .split(/[?#]/, 1)[0]

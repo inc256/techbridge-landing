@@ -1,6 +1,19 @@
 // src/lib/api/client.ts
-export const API_BASE = "https://techbridge-backend-rust.vercel.app/api/v1";
+const PRODUCTION_API_BASE = "https://backend.techbridge.namielusgroup.com/api";
 const DEFAULT_TIMEOUT_MS = 6000;
+
+function getApiBase() {
+  const configured = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "");
+  if (configured) return configured;
+  if (import.meta.env.DEV) {
+    return typeof window === "undefined"
+      ? "http://127.0.0.1:8002/api"
+      : "/api";
+  }
+  return PRODUCTION_API_BASE;
+}
+
+export const API_BASE = getApiBase();
 
 export interface ApiClientOptions {
   headers?: Record<string, string>;
@@ -29,8 +42,14 @@ export async function apiClient<T>(path: string, options: ApiClientOptions = {})
     });
 
     if (!response.ok) {
-      const text = await response.text();
-      throw new Error(`API error ${response.status}: ${text || response.statusText}`);
+      const body = await response.json().catch(() => null);
+      const message =
+        typeof body?.error === "string"
+          ? body.error
+          : typeof body?.detail === "string"
+            ? body.detail
+            : `API request failed (${response.status}).`;
+      throw new Error(message);
     }
 
     return response.json() as Promise<T>;
