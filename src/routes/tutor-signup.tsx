@@ -13,7 +13,7 @@ export const Route = createFileRoute("/tutor-signup")({
 
 function TutorSignupPage() {
   useEffect(() => {
-    window.location.href = "https://techbridge-tutor-sandy.vercel.app/";
+    window.location.href = "https://tutor.techbridge.namielusgroup.com/";
   }, []);
   return null;
 }

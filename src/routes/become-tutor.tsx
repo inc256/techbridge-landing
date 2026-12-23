@@ -133,7 +133,7 @@ function TutorPage() {
                 learners, and help prepare the next generation for meaningful careers.
               </p>
               <a
-                href="https://techbridge-tutor-sandy.vercel.app/"
+                href="https://tutor.techbridge.namielusgroup.com/"
                 className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#2F7F43] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-green-900/20 transition-all hover:-translate-y-0.5 hover:bg-[#256B37]"
               >
                 Apply to teach
@@ -205,7 +205,7 @@ function TutorPage() {
                 within a few days.
               </p>
               <a
-                href="https://techbridge-tutor-sandy.vercel.app/"
+                href="https://tutor.techbridge.namielusgroup.com/"
                 className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2F7F43] px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#256B37]"
               >
                 Start your application <ArrowRight className="h-4 w-4" />

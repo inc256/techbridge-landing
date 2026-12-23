@@ -43,15 +43,15 @@ export const Route = createFileRoute("/about")({
 
 // Helper functions for handling clicks
 const handleStudentClick = () => {
-  window.location.href = "https://techbridge-student.vercel.app/";
+  window.location.href = "https://student.techbridge.namielusgroup.com/";
 };
 
 const handleTutorClick = () => {
-  window.location.href = "https://techbridge-tutor-sandy.vercel.app/";
+  window.location.href = "https://tutor.techbridge.namielusgroup.com/";
 };
 
 const handleExploreClick = () => {
-  window.location.href = "https://techbridge-student.vercel.app/";
+  window.location.href = "https://student.techbridge.namielusgroup.com/";
 };
 
 function AboutPage() {

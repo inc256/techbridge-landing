@@ -82,7 +82,7 @@ const fallbackImages = [hero1, hero2, hero3, hero4];
 
 // Helper function to handle card clicks
 const handleCardClick = () => {
-  window.location.href = "https://techbridge-student.vercel.app/";
+  window.location.href = "https://student.techbridge.namielusgroup.com/";
 };
 
 const featuredPrograms: FeaturedProgram[] = [
@@ -859,7 +859,7 @@ export function ContactCTA() {
 
               <div className="mb-10 flex w-full flex-col items-center justify-center gap-5 sm:w-auto sm:flex-row">
                 <a
-                  href="https://techbridge-student.vercel.app/"
+                  href="https://student.techbridge.namielusgroup.com/"
                   className="w-full rounded-xl bg-white px-10 py-4 text-lg font-semibold text-[#1B5E20] shadow-[0_10px_25px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-[#F1F8E9] hover:shadow-[0_15px_30px_rgba(0,0,0,0.3)] sm:w-auto"
                 >
                   Apply Now
@@ -875,7 +875,7 @@ export function ContactCTA() {
               <p className="text-sm text-[#E8F5E9] opacity-80 md:text-base">
                 Prefer teaching?{" "}
                 <a
-                  href="https://techbridge-tutor-sandy.vercel.app/"
+                  href="https://tutor.techbridge.namielusgroup.com/"
                   className="font-bold text-white underline decoration-2 decoration-[#A5D6A7] underline-offset-4 transition-colors duration-300 hover:text-[#A5D6A7] hover:decoration-white"
                 >
                   Join as a tutor

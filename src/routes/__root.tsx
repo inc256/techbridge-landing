@@ -78,6 +78,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      {
+        name: "google-site-verification",
+        content: "6hzFMflTAaDpWrj3NHqxdUTdPJKKE2Ulu_fEj43Q51M",
+      },
       { title: "TechBridge Skills Hub — Technology & Career Education" },
       {
         name: "description",
@@ -100,7 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-      { rel: "dns-prefetch", href: "https://techbridge-student.vercel.app/" },
+      { rel: "dns-prefetch", href: "https://student.techbridge.namielusgroup.com/" },
     ],
   }),
   shellComponent: RootShell,

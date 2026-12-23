@@ -77,7 +77,7 @@ export function Hero() {
           <p className="mt-5 text-sm text-[#64748B]">
             Prefer teaching?{" "}
             <a
-              href="https://techbridge-tutor-sandy.vercel.app/"
+              href="https://tutor.techbridge.namielusgroup.com/"
               className="font-semibold text-[#2F6B3F] underline underline-offset-2 transition-colors hover:text-[#1E293B]"
             >
               Join as a tutor
