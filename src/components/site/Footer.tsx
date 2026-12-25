@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Mail, Phone, Sparkles } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
+import logo from "@/assets/logo.png";
 
 export function Footer() {
   const quickLinks = [
@@ -19,7 +20,11 @@ export function Footer() {
               className="group mb-6 flex w-fit items-center gap-2 text-2xl font-extrabold uppercase tracking-wide text-[#F8FAFC]"
               aria-label="TechBridge home"
             >
-              <Sparkles className="h-7 w-7 text-[#4CAF50] transition-transform group-hover:scale-110" />
+              <img
+                className="h-7 w-auto object-contain transition-transform group-hover:scale-110"
+                src={logo}
+                alt=""
+              />
               TechBridge
             </Link>
             <p className="max-w-[350px] text-[0.95rem] leading-relaxed text-[#94A3B8]">

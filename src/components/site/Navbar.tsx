@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X, Sparkles } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -63,7 +63,7 @@ export function Navbar({ forceSolid = false }: { forceSolid?: boolean }) {
             onClick={() => setOpen(false)}
           >
             <span className="flex items-center gap-2 text-xl font-extrabold uppercase tracking-wide text-[#1E293B] md:hidden">
-              <Sparkles className="h-6 w-6 text-[#4CAF50]" />
+              <img className="h-8 w-auto object-contain" src={logo} alt="" />
               TechBridge
             </span>
             <img
@@ -165,7 +165,7 @@ export function Navbar({ forceSolid = false }: { forceSolid?: boolean }) {
             onClick={() => setOpen(false)}
             className="flex items-center gap-2 text-xl font-extrabold uppercase tracking-wide text-[#1E293B]"
           >
-            <Sparkles className="h-6 w-6 text-[#4CAF50]" />
+            <img className="h-8 w-auto object-contain" src={logo} alt="" />
             TechBridge
           </Link>
           <button

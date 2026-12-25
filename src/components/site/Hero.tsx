@@ -60,13 +60,13 @@ export function Hero() {
             education.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
-            <Link
-              to="/contact"
+            <a
+              href="https://student.techbridge.namielusgroup.com/"
               className="inline-flex items-center gap-2 rounded-lg bg-[#2F7F43] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-green-900/20 transition-colors hover:bg-[#256B37]"
             >
               Apply Now
               <ArrowRight className="h-4 w-4" />
-            </Link>
+            </a>
             <Link
               to="/courses"
               className="inline-flex items-center rounded-lg border border-[#2F7F43]/30 bg-white/70 px-7 py-3.5 text-sm font-semibold text-[#1E293B] transition-colors hover:bg-white"

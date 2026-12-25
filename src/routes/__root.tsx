@@ -10,8 +10,12 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import logo from "../assets/logo.png";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "../contexts/AuthContext";
+
+const SITE_URL = "https://techbridge.namielusgroup.com";
+const LOGO_URL = new URL(logo, SITE_URL).href;
 
 function NotFoundComponent() {
   return (
@@ -90,6 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { name: "author", content: "TechBridge Skills Hub" },
       { property: "og:title", content: "TechBridge Skills Hub" },
+      { property: "og:image", content: LOGO_URL },
       {
         property: "og:description",
         content:
@@ -97,6 +102,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: LOGO_URL },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "EducationalOrganization",
+          name: "TechBridge Skills Hub",
+          url: SITE_URL,
+          logo: LOGO_URL,
+        }),
+      },
     ],
     links: [
       {

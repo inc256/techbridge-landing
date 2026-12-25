@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { Reveal } from "./Reveal";
 import { Counter } from "./Counter";
-import { fetchCourses } from "@/lib/api/queries";
+import { fetchCourseCategories, fetchCourses } from "@/lib/api/queries";
 import type { Course } from "@/lib/api/types";
 import { CourseThumb } from "./CourseThumb";
 import aboutImg from "@/assets/about.jpg";
@@ -135,7 +135,9 @@ export function FeaturedPrograms() {
                     </span>
                     <span
                       className={`absolute bottom-4 right-4 rounded-xl px-4 py-2 text-sm font-bold text-white shadow-lg ${
-                        isFree ? "bg-[#3B82F6] shadow-blue-500/40" : "bg-[#4CAF50] shadow-green-500/40"
+                        isFree
+                          ? "bg-[#3B82F6] shadow-blue-500/40"
+                          : "bg-[#4CAF50] shadow-green-500/40"
                       }`}
                     >
                       {isFree
@@ -242,42 +244,100 @@ export function AboutPreview() {
   );
 }
 
-const topCategories = [
+const categoryAppearances = [
   {
-    id: "ui-ux",
-    title: "UI/UX Design",
-    courses: "120+ Courses",
+    keywords: ["design", "ui", "ux", "creative"],
     icon: Palette,
     iconBackground: "bg-[#E3F2FD]",
     iconColor: "text-[#2196F3]",
   },
   {
-    id: "web-dev",
-    title: "Web Development",
-    courses: "85+ Courses",
+    keywords: ["web", "software", "development", "programming", "coding"],
     icon: Code2,
     iconBackground: "bg-[#F3E5F5]",
     iconColor: "text-[#9C27B0]",
   },
   {
-    id: "marketing",
-    title: "Digital Marketing",
-    courses: "65+ Courses",
+    keywords: ["marketing", "business"],
     icon: Megaphone,
     iconBackground: "bg-[#FFF3E0]",
     iconColor: "text-[#FF9800]",
   },
   {
-    id: "data-science",
-    title: "Data Science",
-    courses: "90+ Courses",
+    keywords: ["data", "science", "analytics"],
     icon: Database,
     iconBackground: "bg-[#E8F5E9]",
     iconColor: "text-[#4CAF50]",
   },
+  {
+    keywords: ["security", "cyber"],
+    icon: Shield,
+    iconBackground: "bg-[#FCE4EC]",
+    iconColor: "text-[#E91E63]",
+  },
+  {
+    keywords: ["cloud", "devops"],
+    icon: Cloud,
+    iconBackground: "bg-[#E0F7FA]",
+    iconColor: "text-[#0097A7]",
+  },
+  {
+    keywords: ["mobile", "app"],
+    icon: Smartphone,
+    iconBackground: "bg-[#FFF8E1]",
+    iconColor: "text-[#FFA000]",
+  },
 ];
 
 export function TopCategories() {
+  const {
+    data: courseData,
+    isPending: isCoursesPending,
+    error: coursesError,
+  } = useQuery({
+    queryKey: ["landing-featured-courses"],
+    queryFn: ({ signal }) => fetchCourses(signal),
+  });
+  const {
+    data: categoryData,
+    isPending: isCategoriesPending,
+    error: categoriesError,
+  } = useQuery({
+    queryKey: ["landing-top-categories"],
+    queryFn: ({ signal }) => fetchCourseCategories(signal),
+  });
+  const isPending = isCoursesPending || isCategoriesPending;
+  const error = coursesError ?? categoriesError;
+  const topCategories = useMemo(() => {
+    const courseCounts = new Map<string, number>();
+    courseData?.results?.forEach((course) => {
+      if (course.category_id) {
+        courseCounts.set(course.category_id, (courseCounts.get(course.category_id) ?? 0) + 1);
+      }
+    });
+
+    return (categoryData?.results ?? [])
+      .map((category) => ({
+        ...category,
+        courseCount: courseCounts.get(category.id) ?? 0,
+      }))
+      .filter((category) => category.courseCount > 0)
+      .sort((a, b) => b.courseCount - a.courseCount)
+      .slice(0, 4)
+      .map((category) => {
+        const categoryText = `${category.name} ${category.slug}`.toLowerCase();
+        const appearance = categoryAppearances.find(({ keywords }) =>
+          keywords.some((keyword) => categoryText.includes(keyword)),
+        ) ?? {
+          icon: GraduationCap,
+          iconBackground: "bg-[#E8F5E9]",
+          iconColor: "text-[#4CAF50]",
+        };
+
+        return { ...category, ...appearance };
+      });
+  }, [categoryData, courseData]);
+
   return (
     <section className="bg-[#E6F7EC] py-20 md:py-24">
       <div className="container-x">
@@ -291,6 +351,16 @@ export function TopCategories() {
         </Reveal>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+          {isPending && (
+            <p className="col-span-full py-10 text-center text-[#64748B]">
+              Loading popular categories…
+            </p>
+          )}
+          {error && (
+            <p className="col-span-full py-10 text-center text-[#64748B]" role="status">
+              Categories are temporarily unavailable. Please try again shortly.
+            </p>
+          )}
           {topCategories.map((category, index) => (
             <Reveal key={category.id} delay={index * 0.05}>
               <Link
@@ -302,8 +372,10 @@ export function TopCategories() {
                 >
                   <category.icon size={32} strokeWidth={1.5} />
                 </span>
-                <h3 className="mb-2 text-xl font-semibold text-[#1E293B]">{category.title}</h3>
-                <p className="mb-6 text-sm text-[#64748B]">{category.courses}</p>
+                <h3 className="mb-2 text-xl font-semibold text-[#1E293B]">{category.name}</h3>
+                <p className="mb-6 text-sm text-[#64748B]">
+                  {category.courseCount} {category.courseCount === 1 ? "Course" : "Courses"}
+                </p>
                 <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F7F43] transition-colors group-hover:text-[#256B37]">
                   Explore Now
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -311,6 +383,11 @@ export function TopCategories() {
               </Link>
             </Reveal>
           ))}
+          {!isPending && !error && topCategories.length === 0 && (
+            <p className="col-span-full py-10 text-center text-[#64748B]">
+              No course categories are available yet.
+            </p>
+          )}
         </div>
       </div>
     </section>
@@ -444,7 +521,7 @@ export function Admissions() {
         <div className="mt-16 grid gap-6 md:grid-cols-5">
           {steps.map((s, i) => (
             <Reveal key={s.n} delay={i * 0.06}>
-              <div 
+              <div
                 onClick={handleCardClick}
                 className="bg-white p-6 rounded-sm h-full border-t-2 border-accent cursor-pointer hover:shadow-md transition-shadow"
               >
@@ -522,7 +599,7 @@ export function Testimonials() {
         <div className="mt-16 grid gap-8 md:grid-cols-2">
           {fallbackTestimonials.map((t, i) => (
             <Reveal key={t.id || t.name} delay={i * 0.06}>
-              <figure 
+              <figure
                 onClick={handleCardClick}
                 className="bg-white/5 border border-white/10 rounded-sm p-8 h-full cursor-pointer hover:bg-white/10 transition-colors"
               >
@@ -578,7 +655,7 @@ export function Gallery() {
         <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[180px] md:auto-rows-[240px]">
           {imgs.map((im, i) => (
             <Reveal key={i} delay={i * 0.05} className={im.tall ? "row-span-2" : ""}>
-              <div 
+              <div
                 onClick={handleCardClick}
                 className="relative overflow-hidden rounded-sm h-full cursor-pointer"
               >
@@ -644,7 +721,7 @@ export function LatestNews() {
         <div className="mt-16 grid gap-8 md:grid-cols-3">
           {fallbackNews.map((p, i) => (
             <Reveal key={p.id || p.title} delay={i * 0.06}>
-              <article 
+              <article
                 onClick={handleCardClick}
                 className="group bg-white rounded-sm overflow-hidden border border-border hover:border-accent/40 transition-colors h-full cursor-pointer"
               >
@@ -699,8 +776,7 @@ export function ContactCTA() {
                 "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)",
               backgroundSize: "40px 40px",
               maskImage: "radial-gradient(circle at center, black 40%, transparent 80%)",
-              WebkitMaskImage:
-                "radial-gradient(circle at center, black 40%, transparent 80%)",
+              WebkitMaskImage: "radial-gradient(circle at center, black 40%, transparent 80%)",
             }}
           />
           <div
@@ -729,8 +805,8 @@ export function ContactCTA() {
                 Your future in technology starts with a single application.
               </p>
               <p className="mb-12 max-w-2xl text-base leading-relaxed text-[#E8F5E9] opacity-90 md:text-lg">
-                Join thousands of graduates building meaningful careers at the world's most
-                exciting technology companies.
+                Join thousands of graduates building meaningful careers at the world's most exciting
+                technology companies.
               </p>
 
               <div className="mb-10 flex w-full flex-col items-center justify-center gap-5 sm:w-auto sm:flex-row">
