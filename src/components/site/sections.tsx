@@ -2,6 +2,7 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import {
   ArrowRight,
   Code2,
