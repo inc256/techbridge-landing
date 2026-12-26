@@ -22,13 +22,14 @@ import {
   ChevronRight,
   Bot,
   GitBranch,
+  CheckCircle,
 } from "lucide-react";
 import { Reveal } from "./Reveal";
 import { Counter } from "./Counter";
 import { fetchCourseCategories, fetchCourses } from "@/lib/api/queries";
 import type { Course } from "@/lib/api/types";
 import { CourseThumb } from "./CourseThumb";
-import aboutImg from "@/assets/about.jpg";
+import aboutImg from "@/assets/optimized/hero-6.webp";
 import hero1 from "@/assets/optimized/hero-1.webp";
 import hero2 from "@/assets/optimized/hero-2.webp";
 import hero3 from "@/assets/optimized/hero-3.webp";
@@ -84,8 +85,8 @@ export function FeaturedPrograms() {
   const featuredPrograms: Course[] = (data?.results ?? []).slice(0, 3);
 
   return (
-    <section className="bg-[#F8FAFC] py-20 md:py-24">
-      <div className="container-x">
+    <section className="flex items-center bg-[#F8FAFC] py-20 md:py-24">
+      <div className="container-x w-full">
         <Reveal>
           <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
@@ -98,7 +99,7 @@ export function FeaturedPrograms() {
             </div>
             <Link
               to="/courses"
-              className="group inline-flex items-center gap-2 font-semibold text-[#2F7F43] transition-colors hover:text-[#256B37]"
+              className="group inline-flex items-center gap-2 font-semibold text-[#018303] transition-colors hover:text-[#016B02]"
             >
               View All Programs
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
@@ -157,7 +158,7 @@ export function FeaturedPrograms() {
                       <span>
                         {course.timeframe_days ? `${course.timeframe_days} days` : course.level}
                       </span>
-                      <span className="font-semibold text-[#2F7F43]">View course →</span>
+                      <span className="font-semibold text-[#018303]">View course →</span>
                     </div>
                   </div>
                 </a>
@@ -247,6 +248,12 @@ export function AboutPreview() {
 
 const categoryAppearances = [
   {
+    keywords: ["information technology", "digital skills", "technology"],
+    icon: Bot,
+    iconBackground: "bg-[#E8F5E9]",
+    iconColor: "text-[#4CAF50]",
+  },
+  {
     keywords: ["design", "ui", "ux", "creative"],
     icon: Palette,
     iconBackground: "bg-[#E3F2FD]",
@@ -290,6 +297,85 @@ const categoryAppearances = [
   },
 ];
 
+export function OurMission() {
+  return (
+    <section className="flex items-center bg-[#F8FAFC] py-16 md:py-24">
+      <div className="container-x w-full">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <Reveal>
+            <div className="relative">
+              <img
+                src={aboutImg}
+                alt="TechBridge mission"
+                width={800}
+                height={600}
+                loading="lazy"
+                decoding="async"
+                className="h-[280px] w-full rounded-[28px] object-cover shadow-xl sm:h-[380px] lg:h-[500px]"
+              />
+            </div>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <span className="eyebrow">Our Mission</span>
+            <h2 className="mt-4 text-3xl font-semibold leading-[1.05] text-primary sm:text-4xl md:text-5xl">
+              Making quality digital education accessible to everyone.
+            </h2>
+            <p className="mt-6 text-base leading-relaxed text-foreground md:text-lg">
+              TechBridge Skills Hub provides practical, easy-to-understand learning resources that help students and aspiring professionals develop skills they can actually use.
+            </p>
+            <div className="mt-8 space-y-4">
+              {[
+                "Practical, hands-on learning that builds real skills",
+                "Accessible education for learners everywhere",
+                "Industry-relevant content designed for tomorrow's careers",
+              ].map((item) => (
+                <div key={item} className="flex items-start gap-3">
+                  <CheckCircle className="mt-1 h-5 w-5 shrink-0 text-accent" />
+                  <p className="text-sm text-foreground sm:text-base">{item}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function WhoWeServe() {
+  return (
+    <section className="flex items-center bg-white py-16 md:py-24">
+      <div className="container-x w-full">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <Reveal>
+            <span className="eyebrow">Who We Serve</span>
+            <h2 className="mt-4 text-3xl font-semibold leading-[1.05] text-primary sm:text-4xl md:text-5xl">
+              Designed for everyone.
+            </h2>
+            <p className="mt-6 text-base leading-relaxed text-foreground md:text-lg">
+              TechBridge Skills Hub is designed for students, beginners, job seekers, entrepreneurs, professionals, and anyone who wants to improve their digital skills and keep up with the changing world of technology.
+            </p>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              {[hero1, hero2, hero3, hero4].map((image, index) => (
+                <img
+                  key={index}
+                  src={image}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className={`h-40 w-full rounded-2xl object-cover sm:h-56 ${index % 2 === 1 ? "mt-4 sm:mt-8" : ""}`}
+                />
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function TopCategories() {
   const {
     data: courseData,
@@ -309,7 +395,8 @@ export function TopCategories() {
   });
   const isPending = isCoursesPending || isCategoriesPending;
   const error = coursesError ?? categoriesError;
-  const topCategories = useMemo(() => {
+  const topSubcategories = useMemo(() => {
+    const categories = categoryData?.results ?? [];
     const courseCounts = new Map<string, number>();
     courseData?.results?.forEach((course) => {
       if (course.category_id) {
@@ -317,7 +404,8 @@ export function TopCategories() {
       }
     });
 
-    return (categoryData?.results ?? [])
+    return categories
+      .filter((category) => Boolean(category.parent_id))
       .map((category) => ({
         ...category,
         courseCount: courseCounts.get(category.id) ?? 0,
@@ -340,21 +428,23 @@ export function TopCategories() {
   }, [categoryData, courseData]);
 
   return (
-    <section className="bg-[#E6F7EC] py-20 md:py-24">
-      <div className="container-x">
+    <section className="top-categories-section flex items-center bg-[#E6F7EC] py-16 md:py-24">
+      <div className="container-x w-full">
         <Reveal>
-          <div className="mx-auto max-w-xl text-center">
-            <h2 className="text-3xl font-bold text-[#1E293B] md:text-4xl">Top Categories</h2>
-            <p className="mt-4 text-base text-[#64748B]">
-              Explore our most popular courses and start building your skills today.
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-3xl font-bold leading-tight text-[#1E293B] md:text-4xl">
+              Popular Subcategories
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#64748B]">
+              Explore subcategories with the most courses and start building your skills today.
             </p>
           </div>
         </Reveal>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
           {isPending && (
             <p className="col-span-full py-10 text-center text-[#64748B]">
-              Loading popular categories…
+              Loading popular subcategories…
             </p>
           )}
           {error && (
@@ -362,11 +452,11 @@ export function TopCategories() {
               Categories are temporarily unavailable. Please try again shortly.
             </p>
           )}
-          {topCategories.map((category, index) => (
+          {topSubcategories.map((category, index) => (
             <Reveal key={category.id} delay={index * 0.05}>
               <Link
                 to="/courses"
-                className="group block h-full rounded-[20px] border border-transparent bg-white p-8 text-center shadow-[0_10px_30px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-2 hover:border-green-500/20 hover:shadow-[0_20px_40px_rgba(76,175,80,0.15)]"
+                className="group block h-full rounded-[20px] border border-transparent bg-white p-6 text-center shadow-[0_10px_30px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-green-500/20 hover:shadow-[0_20px_40px_rgba(76,175,80,0.15)] md:p-8"
               >
                 <span
                   className={`mx-auto mb-6 flex h-[70px] w-[70px] items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110 ${category.iconBackground} ${category.iconColor}`}
@@ -377,16 +467,16 @@ export function TopCategories() {
                 <p className="mb-6 text-sm text-[#64748B]">
                   {category.courseCount} {category.courseCount === 1 ? "Course" : "Courses"}
                 </p>
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2F7F43] transition-colors group-hover:text-[#256B37]">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#018303] transition-colors group-hover:text-[#016B02]">
                   Explore Now
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </span>
               </Link>
             </Reveal>
           ))}
-          {!isPending && !error && topCategories.length === 0 && (
+          {!isPending && !error && topSubcategories.length === 0 && (
             <p className="col-span-full py-10 text-center text-[#64748B]">
-              No course categories are available yet.
+              No subcategories are available yet.
             </p>
           )}
         </div>
@@ -415,8 +505,8 @@ export function WhyChoose() {
     },
   ];
   return (
-    <section className="overflow-hidden bg-white py-20 md:py-24">
-      <div className="container-x">
+    <section className="flex items-center overflow-hidden bg-white py-20 md:py-24">
+      <div className="container-x w-full">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <Reveal>
@@ -435,7 +525,7 @@ export function WhyChoose() {
               {whyItems.map((feature, index) => (
                 <Reveal key={feature.title} delay={index * 0.06}>
                   <div className="group flex items-start gap-5">
-                    <div className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-2xl border border-gray-50 bg-white text-[#2F7F43] shadow-[0_10px_25px_rgba(47,127,67,0.15)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_15px_30px_rgba(47,127,67,0.25)]">
+                    <div className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-2xl border border-gray-50 bg-white text-[#018303] shadow-[0_10px_25px_rgba(1,131,3,0.15)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_15px_30px_rgba(1,131,3,0.25)]">
                       <feature.icon size={28} strokeWidth={2} />
                     </div>
                     <div className="pt-1">
@@ -449,7 +539,7 @@ export function WhyChoose() {
           </div>
 
           <div className="relative mx-auto flex h-[460px] w-full max-w-[560px] items-center justify-center sm:h-[540px]">
-            <div className="absolute h-[min(72vw,350px)] w-[min(72vw,350px)] rounded-full bg-[#75C79A] opacity-90 sm:h-[430px] sm:w-[430px]" />
+            <div className="absolute h-[min(72vw,350px)] w-[min(72vw,350px)] rounded-full bg-[#018303] opacity-90 sm:h-[430px] sm:w-[430px]" />
             <div className="absolute h-[min(86vw,420px)] w-[min(86vw,420px)] rounded-full border-2 border-dashed border-[#A5D6A7] sm:h-[530px] sm:w-[530px] motion-safe:animate-[spin_40s_linear_infinite]" />
             <img
               src={hero5}
@@ -462,12 +552,12 @@ export function WhyChoose() {
             />
 
             <div className="absolute right-0 top-[5%] z-20 rounded-2xl bg-white/95 px-5 py-4 text-center shadow-[0_15px_35px_rgba(0,0,0,0.1)] backdrop-blur-md sm:right-0 sm:top-10 sm:px-6 sm:py-5">
-              <p className="mb-1 text-3xl font-bold leading-none text-[#2F7F43]">94%</p>
+              <p className="mb-1 text-3xl font-bold leading-none text-[#018303]">94%</p>
               <p className="text-xs font-medium text-[#64748B]">Placement Rate</p>
             </div>
 
             <div className="absolute bottom-[5%] left-0 z-20 flex items-center gap-3 rounded-2xl bg-white px-5 py-4 shadow-[0_15px_35px_rgba(0,0,0,0.1)] sm:bottom-[60px] sm:-left-2">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8F5E9] text-[#2F7F43]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8F5E9] text-[#018303]">
                 <Star size={20} strokeWidth={2} fill="currentColor" />
               </span>
               <p className="text-sm font-semibold text-[#1E293B]">Top Rated Program</p>
@@ -766,8 +856,8 @@ export function LatestNews() {
 // ContactCTA component
 export function ContactCTA() {
   return (
-    <section className="bg-white py-24">
-      <div className="container-x">
+    <section className="flex items-center bg-white py-24">
+      <div className="container-x w-full">
         <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#2E7D32] to-[#1B5E20] px-6 py-20 text-center shadow-[0_25px_50px_-12px_rgba(27,94,32,0.5)] md:px-12 md:py-24">
           <div
             aria-hidden="true"
@@ -818,10 +908,10 @@ export function ContactCTA() {
                   Apply Now
                 </a>
                 <Link
-                  to="/contact"
+                  to="/courses"
                   className="w-full rounded-xl border-2 border-white/40 bg-white/5 px-10 py-4 text-lg font-semibold text-white backdrop-blur-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:border-white hover:bg-white/15 sm:w-auto"
                 >
-                  Contact Us
+                  Browse Courses
                 </Link>
               </div>
 

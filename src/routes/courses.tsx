@@ -32,7 +32,8 @@ export const Route = createFileRoute("/courses")({
 
 function CoursesPage() {
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+  const [category, setCategory] = useState("");
+  const [subcategory, setSubcategory] = useState("");
   const { data, isPending, error, refetch } = useQuery({
     queryKey: ["landing-courses"],
     queryFn: async ({ signal }) => {
@@ -46,25 +47,37 @@ function CoursesPage() {
       };
     },
   });
+  const categories = useMemo(() => data?.categories ?? [], [data?.categories]);
   const categoriesById = useMemo(
-    () => new Map((data?.categories ?? []).map((item) => [item.id, item.name])),
-    [data?.categories],
+    () => new Map(categories.map((item) => [item.id, item])),
+    [categories],
+  );
+  const mainCategories = useMemo(
+    () => categories.filter((item) => !item.parent_id).sort((a, b) => a.name.localeCompare(b.name)),
+    [categories],
+  );
+  const subcategories = useMemo(
+    () =>
+      categories
+        .filter((item) => item.parent_id === category)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [categories, category],
   );
   const courses = useMemo(() => data?.courses ?? [], [data?.courses]);
-  const categoryNames = useMemo(
-    () => ["All", ...new Set(courses.map((course) => categoriesById.get(course.category_id ?? "") ?? "Other"))],
-    [courses, categoriesById],
-  );
 
   const filtered = useMemo(() => {
     return courses.filter((course) => {
-      const courseCategory = categoriesById.get(course.category_id ?? "") ?? "Other";
-      const catMatch = category === "All" || courseCategory === category;
+      const courseCategory = categoriesById.get(course.category_id ?? "");
+      const mainCategoryId = courseCategory?.parent_id ?? courseCategory?.id;
+      const catMatch = !category || mainCategoryId === category;
+      const subcategoryMatch = !subcategory || course.category_id === subcategory;
       const searchLower = search.trim().toLowerCase();
-      const text = `${course.title} ${course.summary} ${course.description} ${course.level} ${courseCategory}`.toLowerCase();
-      return catMatch && text.includes(searchLower);
+      const mainCategory = categoriesById.get(mainCategoryId ?? "");
+      const text =
+        `${course.title} ${course.summary} ${course.description} ${course.level} ${mainCategory?.name ?? ""} ${courseCategory?.name ?? "Other"}`.toLowerCase();
+      return catMatch && subcategoryMatch && text.includes(searchLower);
     });
-  }, [courses, categoriesById, search, category]);
+  }, [courses, categoriesById, search, category, subcategory]);
 
   return (
     <SiteLayout solidNav>
@@ -93,22 +106,41 @@ function CoursesPage() {
                 className="h-12 w-full rounded-xl border border-gray-200 bg-[#F8FAFC] pl-11 pr-4 text-[#1E293B] placeholder:text-[#64748B] transition-colors focus:border-[#2F7F43] focus:outline-none focus:ring-4 focus:ring-green-700/10"
               />
             </div>
-            <div className="mt-4 flex flex-wrap gap-2" aria-label="Filter by category">
-              {categoryNames.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setCategory(item)}
-                  aria-pressed={category === item}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                    category === item
-                      ? "bg-[#2F7F43] text-white"
-                      : "bg-[#F1F5F9] text-[#64748B] hover:bg-[#E8F5E9] hover:text-[#2F7F43]"
-                  }`}
+            <div className="mt-4 grid gap-3 sm:grid-cols-2" aria-label="Filter by category">
+              <label className="text-xs font-semibold text-[#64748B]">
+                Main category
+                <select
+                  value={category}
+                  onChange={(event) => {
+                    setCategory(event.target.value);
+                    setSubcategory("");
+                  }}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-[#1E293B] focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-700/10"
                 >
-                  {item}
-                </button>
-              ))}
+                  <option value="">All categories</option>
+                  {mainCategories.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-xs font-semibold text-[#64748B]">
+                Subcategory
+                <select
+                  value={subcategory}
+                  onChange={(event) => setSubcategory(event.target.value)}
+                  disabled={!category}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-[#1E293B] disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-700/10"
+                >
+                  <option value="">All subcategories</option>
+                  {subcategories.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           </div>
 
@@ -141,7 +173,10 @@ function CoursesPage() {
 
             {filtered.map((course, i) => {
               const isFree = course.price === 0;
-              const courseCategory = categoriesById.get(course.category_id ?? "") ?? "Other";
+              const courseCategory = categoriesById.get(course.category_id ?? "");
+              const mainCategory = courseCategory?.parent_id
+                ? categoriesById.get(courseCategory.parent_id)
+                : courseCategory;
               const courseImage = course.thumbnail_url || fallbackImages[i % fallbackImages.length];
               const courseDescription = course.summary || course.description;
               const duration = course.timeframe_days
@@ -166,8 +201,13 @@ function CoursesPage() {
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <span className="absolute left-4 top-4 rounded-full bg-white/95 px-4 py-1.5 text-xs font-semibold text-[#1E293B] shadow-sm backdrop-blur-sm">
-                        {courseCategory}
+                        {courseCategory?.name ?? "Other"}
                       </span>
+                      {mainCategory && mainCategory.id !== courseCategory?.id && (
+                        <span className="absolute left-4 top-12 rounded-full bg-white/90 px-3 py-1 text-[10px] font-medium text-[#64748B] shadow-sm backdrop-blur-sm">
+                          {mainCategory.name}
+                        </span>
+                      )}
                       <span
                         className={`absolute bottom-4 right-4 rounded-xl px-4 py-2 text-sm font-bold text-white shadow-lg ${
                           isFree
@@ -211,14 +251,15 @@ function CoursesPage() {
                   {courses.length === 0
                     ? "New courses will appear here when they are published."
                     : search
-                    ? `No courses match "${search}".`
-                    : "No courses available in this category."}
+                      ? `No courses match "${search}".`
+                      : "No courses available in this category."}
                 </p>
-                {courses.length > 0 && (search || category !== "All") && (
+                {courses.length > 0 && (search || category || subcategory) && (
                   <button
                     onClick={() => {
                       setSearch("");
-                      setCategory("All");
+                      setCategory("");
+                      setSubcategory("");
                     }}
                     className="mt-4 text-sm font-semibold text-[#2F7F43] hover:underline"
                   >

@@ -11,6 +11,8 @@ import {
   Testimonials,
   Gallery,
   LatestNews,
+  OurMission,
+  WhoWeServe,
   ContactCTA,
 } from "@/components/site/sections";
 
@@ -39,12 +41,30 @@ export const Route = createFileRoute("/")({
 function Home() {
   return (
     <SiteLayout>
-      <Hero />
-      <div aria-hidden="true" className="h-[10svh] bg-white" />
-      <TopCategories />
-      <WhyChoose />
-      <FeaturedPrograms />
-      <ContactCTA />
+      <div className="home-page-shell">
+        <div className="home-sticky-slide">
+          <Hero />
+        </div>
+        <div aria-hidden="true" className="h-[10svh] bg-white" />
+        <div className="home-sticky-slide">
+          <TopCategories />
+        </div>
+        <div className="home-sticky-slide">
+          <OurMission />
+        </div>
+        <div className="home-sticky-slide">
+          <WhoWeServe />
+        </div>
+        <div className="home-sticky-slide">
+          <WhyChoose />
+        </div>
+        <div className="home-sticky-slide">
+          <FeaturedPrograms />
+        </div>
+        <div className="home-sticky-slide">
+          <ContactCTA />
+        </div>
+      </div>
     </SiteLayout>
   );
 }

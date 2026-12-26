@@ -22,6 +22,7 @@ export interface CourseCategoryRecord {
   id: string;
   name: string;
   slug: string;
+  parent_id: string | null;
 }
 
 export interface APIResponse<T> {

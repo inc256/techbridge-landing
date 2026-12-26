@@ -10,12 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as BecomeTutorRouteImport } from './routes/become-tutor'
-import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CoursesRouteImport } from './routes/courses'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StudentSignupRouteImport } from './routes/student-signup'
+import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
 import { Route as TutorSignupRouteImport } from './routes/tutor-signup'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,24 +24,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const BecomeTutorRoute = BecomeTutorRouteImport.update({
   id: '/become-tutor',
   path: '/become-tutor',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CoursesRoute = CoursesRouteImport.update({
   id: '/courses',
   path: '/courses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -53,6 +54,11 @@ const StudentSignupRoute = StudentSignupRouteImport.update({
   path: '/student-signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsAndConditionsRoute = TermsAndConditionsRouteImport.update({
+  id: '/terms-and-conditions',
+  path: '/terms-and-conditions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TutorSignupRoute = TutorSignupRouteImport.update({
   id: '/tutor-signup',
   path: '/tutor-signup',
@@ -61,76 +67,83 @@ const TutorSignupRoute = TutorSignupRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/become-tutor': typeof BecomeTutorRoute
-  '/contact': typeof ContactRoute
   '/courses': typeof CoursesRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/student-signup': typeof StudentSignupRoute
+  '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/tutor-signup': typeof TutorSignupRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/become-tutor': typeof BecomeTutorRoute
-  '/contact': typeof ContactRoute
   '/courses': typeof CoursesRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/student-signup': typeof StudentSignupRoute
+  '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/tutor-signup': typeof TutorSignupRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/become-tutor': typeof BecomeTutorRoute
-  '/contact': typeof ContactRoute
   '/courses': typeof CoursesRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/student-signup': typeof StudentSignupRoute
+  '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/tutor-signup': typeof TutorSignupRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/about'
     | '/become-tutor'
-    | '/contact'
     | '/courses'
+    | '/privacy-policy'
+    | '/refund-policy'
     | '/sitemap.xml'
     | '/student-signup'
+    | '/terms-and-conditions'
     | '/tutor-signup'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/about'
     | '/become-tutor'
-    | '/contact'
     | '/courses'
+    | '/privacy-policy'
+    | '/refund-policy'
     | '/sitemap.xml'
     | '/student-signup'
+    | '/terms-and-conditions'
     | '/tutor-signup'
   id:
     | '__root__'
     | '/'
-    | '/about'
     | '/become-tutor'
-    | '/contact'
     | '/courses'
+    | '/privacy-policy'
+    | '/refund-policy'
     | '/sitemap.xml'
     | '/student-signup'
+    | '/terms-and-conditions'
     | '/tutor-signup'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
   BecomeTutorRoute: typeof BecomeTutorRoute
-  ContactRoute: typeof ContactRoute
   CoursesRoute: typeof CoursesRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StudentSignupRoute: typeof StudentSignupRoute
+  TermsAndConditionsRoute: typeof TermsAndConditionsRoute
   TutorSignupRoute: typeof TutorSignupRoute
 }
 
@@ -143,13 +156,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/become-tutor': {
       id: '/become-tutor'
       path: '/become-tutor'
@@ -157,18 +163,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BecomeTutorRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/courses': {
       id: '/courses'
       path: '/courses'
       fullPath: '/courses'
       preLoaderRoute: typeof CoursesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentSignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms-and-conditions': {
+      id: '/terms-and-conditions'
+      path: '/terms-and-conditions'
+      fullPath: '/terms-and-conditions'
+      preLoaderRoute: typeof TermsAndConditionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tutor-signup': {
       id: '/tutor-signup'
       path: '/tutor-signup'
@@ -197,12 +217,13 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
   BecomeTutorRoute: BecomeTutorRoute,
-  ContactRoute: ContactRoute,
   CoursesRoute: CoursesRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StudentSignupRoute: StudentSignupRoute,
+  TermsAndConditionsRoute: TermsAndConditionsRoute,
   TutorSignupRoute: TutorSignupRoute,
 }
 export const routeTree = rootRouteImport
